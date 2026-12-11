@@ -12,6 +12,6 @@ class FileRepository {
                 compareByDescending<FileItem> { it.isDirectory }
                     .thenBy { it.name.lowercase() }
             )
-            ?.emptyList()
+            ?:emptyList()
     }
 }
