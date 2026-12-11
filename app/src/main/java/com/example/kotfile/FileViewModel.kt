@@ -14,4 +14,25 @@ data class FileUiState(
     val loading: Boolean = false
 )
 
-class FileViewModel
+class FileViewModel : ViewModel() {
+    private val repo = FileRepository()
+    private val root = Environment.getExternalStorageDirectory()
+
+    private val _state = MutableStateFlow(FileUiState())
+    val state: StateFlow<FileUiState> = _state
+
+    fun open(path: String = root.absolutePath) {
+        viewModelScope.launch {
+            _state.value = _state.value.copy(loading = true)
+            val files = repo.list(File(path))
+            _state.value = FileUiState(path, files, false)
+        }
+    }
+
+    fun goUp(): Boolean {
+        val current = File(_state.value.currentPath)
+        if (current.absolutePath == root.absolutePath) return false
+        current.parentFile?.let { open(it.absolutePath) }
+        return true
+    }
+}
